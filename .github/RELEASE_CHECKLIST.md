@@ -2,8 +2,8 @@
 
 ## Release identity
 
-- [ ] Intended Git repository restored with reviewed remote URL.
-- [ ] Release commit/tag recorded and working tree clean.
+- [x] Intended Git repository restored at `https://github.com/Somtiee/CHAINREADY`.
+- [x] Initial release commit `a69bc37f7528ad6d77b2004bf5e3441633c2a8bb` recorded and pushed.
 - [ ] Node 22 CI passes from a clean `npm ci` install.
 - [ ] Secret scan and ignored-file review pass.
 - [ ] Eligible authorized adult/team member owns submission and funds-related operations.

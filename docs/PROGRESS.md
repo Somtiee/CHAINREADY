@@ -88,6 +88,8 @@
 - Added `.github/RELEASE_CHECKLIST.md` and `docs/LAUNCH_NOTES.md`.
 - No private key was requested or used, no QIE transaction was broadcast, no Supabase database was modified, and no application was deployed.
 - Prepared an atomic Supabase-backed shared rate limiter using HMAC bucket identifiers, a service-role-only SQL function, a 3-second failover, and the existing bounded per-instance fallback. Hosting remains unconfigured until the migration and server-only secret are applied.
+- Initialized the previously absent Git metadata, created the reviewed initial commit, and pushed `main` to `https://github.com/Somtiee/CHAINREADY`. The remote branch was independently confirmed at `a69bc37f7528ad6d77b2004bf5e3441633c2a8bb`.
+- Added Node 22 push/PR CI gates for lint, typecheck, unit tests, contract compile/tests, production build, and dependency audit. The requested Vercel hostname returned HTTP 404 and is not claimed as deployed.
 
 ### Phase 9 validation
 

@@ -8,9 +8,10 @@
 
 | Item | Verified value |
 | --- | --- |
-| Intended live URL | `https://chainready.vercel.app` — not deployed or reachable from this environment |
+| Intended live URL | `https://chainready.vercel.app` — returned HTTP 404 after the GitHub push |
 | Actual allocated Vercel URL | Unavailable; no authenticated Vercel project is linked |
-| Repository URL | Unavailable; this workspace has no `.git` metadata or remote |
+| Repository URL | `https://github.com/Somtiee/CHAINREADY` |
+| Initial release commit | `a69bc37f7528ad6d77b2004bf5e3441633c2a8bb` |
 | QIE network | Mainnet, chain ID `1990` |
 | RPC | `https://rpc1mainnet.qie.digital` |
 | Explorer | `https://mainnet.qie.digital` |
@@ -97,5 +98,5 @@ The Phase 9 local gate passed: lint, typecheck, 103 unit/API tests, 22 contract 
 - Shared rate-limiting code and migration are prepared, but remain per-instance until the hosted Supabase migration and server-only HMAC secret are configured. Production observability is not implemented.
 - Production payments and treasury transfers remain code-disabled.
 - The requested Vercel hostname could not be verified from this environment and must not be presented as live.
-- The workspace has no Git history or repository URL.
+- The repository now has an initial reviewed commit and GitHub remote. Hosted GitHub Actions results remain pending.
 
