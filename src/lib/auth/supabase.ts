@@ -6,9 +6,16 @@ export class PersistenceUnavailableError extends Error {}
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const config = getPersistenceConfig();
   if (!config.configured) throw new PersistenceUnavailableError("Cloud persistence is not configured.");
+  const headers = new Headers({
+    apikey: config.secret,
+    "content-type": "application/json",
+    prefer: "return=representation",
+  });
+  if (!config.secret.startsWith("sb_")) headers.set("authorization", `Bearer ${config.secret}`);
+  new Headers(init.headers).forEach((value, key) => headers.set(key, value));
   const response = await fetch(`${config.url}/rest/v1/${path}`, {
     ...init,
-    headers: { apikey: config.secret, authorization: `Bearer ${config.secret}`, "content-type": "application/json", prefer: "return=representation", ...init.headers },
+    headers,
     cache: "no-store",
   });
   const text = await response.text();

@@ -106,13 +106,14 @@ export async function consumeSharedRateLimit(
 
   const bucketKey = createHmac("sha256", config.hashSecret).update(key).digest("hex");
   try {
+    const headers = new Headers({
+      apikey: config.secret,
+      "content-type": "application/json",
+    });
+    if (!config.secret.startsWith("sb_")) headers.set("authorization", `Bearer ${config.secret}`);
     const response = await fetch(`${config.url}/rest/v1/rpc/consume_chainready_rate_limit`, {
       method: "POST",
-      headers: {
-        apikey: config.secret,
-        authorization: `Bearer ${config.secret}`,
-        "content-type": "application/json",
-      },
+      headers,
       body: JSON.stringify({
         p_bucket_key: bucketKey,
         p_limit: limit,
