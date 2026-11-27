@@ -1,0 +1,13 @@
+{
+  "scan": {
+    "chain": "qie-testnet",
+    "address": "0x0000000000000000000000000000000000000001",
+    "api": "https://your-chainready-host.example"
+  },
+  "policy": {
+    "maxFailures": 0,
+    "maxWarnings": 2,
+    "maxUnknown": 0,
+    "requireVerifiedContract": true
+  }
+}

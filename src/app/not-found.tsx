@@ -1,0 +1,3 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+export default function NotFound() { return <main className="container-page flex min-h-[70dvh] flex-col items-center justify-center py-16 text-center"><p className="eyebrow">404</p><h1 className="mt-3 text-4xl font-semibold tracking-[-0.04em]">That ChainReady page does not exist.</h1><p className="mt-3 max-w-md text-sm text-muted-foreground">Check the address or return to the scanner. No scan, report, or transaction was created.</p><Button asChild className="mt-6"><Link href="/scan">Open scanner</Link></Button></main>; }

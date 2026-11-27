@@ -1,0 +1,31 @@
+name: ChainReady
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run ChainReady policy
+        if: ${{ hashFiles('chainready.config.json') != '' }}
+        run: npm run cli -- ci --config chainready.config.json
+        env:
+          CHAINREADY_API_URL: ${{ vars.CHAINREADY_API_URL }}
+      - name: Configuration notice
+        if: ${{ hashFiles('chainready.config.json') == '' }}
+        run: echo "Copy chainready.config.example.json to chainready.config.json and review its policy to enable the gate."
+
+# This workflow performs read-only scans. Do not add deployer keys, wallet seeds,
+# token approvals, or transaction submission steps.

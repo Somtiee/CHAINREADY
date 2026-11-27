@@ -1,0 +1,13 @@
+begin;
+select plan(6);
+set local role anon;
+select lives_ok($$select identifier from public.public_passports limit 1$$, 'anonymous users can read explicitly public passports');
+select throws_ok($$insert into public.public_passports(identifier,owner_address,network,publisher,project_id,release_id,project_name,release_version,report_hash,publication_tx_hash,report,score,evidence_coverage,recommendation,published_at) values ('fake','0x1111111111111111111111111111111111111111','testnet','0x1111111111111111111111111111111111111111','0x1111111111111111111111111111111111111111111111111111111111111111','0x2222222222222222222222222222222222222222222222222222222222222222','Fake','1','0x3333333333333333333333333333333333333333333333333333333333333333','0x4444444444444444444444444444444444444444444444444444444444444444','{}',0,0,'review',now())$$, '42501', null, 'anonymous users cannot create public passports');
+select throws_ok($$update public.public_passports set project_name='tampered'$$, '42501', null, 'anonymous users cannot alter public passports');
+set local role authenticated;
+set local request.jwt.claims = '{"wallet_address":"0x1111111111111111111111111111111111111111"}';
+select lives_ok($$select identifier from public.public_passports limit 1$$, 'authenticated users can read public passports');
+select throws_ok($$delete from public.public_passports$$, '42501', null, 'authenticated users cannot delete public passports');
+select throws_ok($$update public.public_passports set revoked=true$$, '42501', null, 'authenticated users cannot forge revocation state');
+select * from finish();
+rollback;

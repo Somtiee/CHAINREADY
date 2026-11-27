@@ -1,0 +1,7 @@
+.env*
+.hardhat/
+deployment-records/
+docs/evidence/
+e2e/
+test/
+supabase/tests/
