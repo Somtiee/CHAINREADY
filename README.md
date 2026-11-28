@@ -6,7 +6,7 @@ ChainReady is a QIE-native deployment readiness platform for Solidity teams. It 
 
 Built for **QIE Hackathon 3.0** in the **Developer Infrastructure & Tooling** track.
 
-> **Phase 9 status:** production preparation is complete, but no Vercel deployment or QIE Mainnet transaction was performed. The decision remains **CONDITIONAL GO** for a limited account-free read-only beta and **NO-GO** for registry writes/full production until the documented blockers pass. See [`docs/MAINNET_DEPLOYMENT.md`](docs/MAINNET_DEPLOYMENT.md).
+> **Phase 9 status:** the public application is live at [`chainready.vercel.app`](https://chainready.vercel.app) with genuine QIE reads, Supabase persistence configuration, and shared rate limiting. No QIE registry transaction was performed. Full Mainnet publication remains **NO-GO** until the documented contract, wallet, dependency, and adult-operator gates pass. See [`docs/MAINNET_DEPLOYMENT.md`](docs/MAINNET_DEPLOYMENT.md).
 
 ---
 
@@ -133,7 +133,7 @@ The committed `.env.example` is the only env file tracked by git.
 
 CLI usage, Windows examples, exit codes, policy fields, and GitHub Actions setup are documented in [`docs/CLI.md`](docs/CLI.md). CLI scans reuse the deployed/local `/api/contract/scan` service; set `CHAINREADY_API_URL` or pass `--api` when it is not running at `http://localhost:3000`.
 
-Mainnet/Vercel preparation, the point-in-time gas estimate, Supabase migration procedure, blockers, and the genuine deployment record are documented in [`docs/MAINNET_DEPLOYMENT.md`](docs/MAINNET_DEPLOYMENT.md). No live address, transaction, or URL is claimed until observed.
+The verified Vercel deployment, point-in-time gas estimate, Supabase migration procedure, blockers, and genuine deployment record are documented in [`docs/MAINNET_DEPLOYMENT.md`](docs/MAINNET_DEPLOYMENT.md). No registry address or transaction is claimed until observed.
 
 ---
 

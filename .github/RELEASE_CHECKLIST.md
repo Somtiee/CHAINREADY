@@ -12,11 +12,11 @@
 
 - [ ] `npm run production:check:read-only` passes with registry, Supabase, and payment values absent.
 - [ ] Lint, typecheck, unit/API tests, contract tests, Playwright, and build pass.
-- [ ] Vercel preview uses Node 22 and the intended project/domain.
-- [ ] Security headers/CSP, robots, sitemap, legal links, and not-an-audit labels pass on preview.
-- [ ] Real QIE Mainnet/Testnet reads and RPC outage states pass on preview.
+- [x] Vercel production uses the intended project/domain.
+- [x] Security headers/CSP, robots, sitemap, legal links, and not-an-audit labels pass on production.
+- [x] Real QIE Mainnet reads pass on production; outage states remain covered by automated tests.
 - [ ] Scanner, report export/verification, DriftGuard, CLI, and responsive navigation pass.
-- [ ] Genuine production URL is recorded in `docs/MAINNET_DEPLOYMENT.md`.
+- [x] Genuine production URL is recorded in `docs/MAINNET_DEPLOYMENT.md`.
 
 ## Registry activation — currently blocked
 
@@ -30,11 +30,11 @@
 - [ ] Genuine address/transaction/verification link recorded.
 - [ ] Browser publish, receipt validation, public index, revoke, and independent verification pass.
 
-## Cloud activation — currently blocked
+## Cloud activation — partially complete
 
-- [ ] Supabase project ownership and environment isolation reviewed.
-- [ ] Migration list and dry run reviewed before apply.
-- [ ] All migrations apply in order without seed data.
+- [x] Supabase project reference and environment target reviewed.
+- [x] Migration list and dry run reviewed before apply.
+- [x] All migrations through `202611280005` applied in order without seed data.
 - [ ] pgTAP/RLS and two-wallet isolation tests pass.
 - [ ] Nonce replay/expiry, secure session, logout, deletion, and export pass on HTTPS.
 - [ ] Service-role credential is server-only and rotated after setup if exposed.

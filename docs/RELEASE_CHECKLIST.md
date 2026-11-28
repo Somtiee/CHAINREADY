@@ -6,7 +6,7 @@
 
 ## Release decision
 
-ChainReady's public source scanner, QIE reconnaissance, report integrity flow, DriftGuard, CLI, local workspace, responsive shell, and production-disabled support page passed fresh Phase 8D gates. The full product is not ready to be presented as unrestricted production/Mainnet-ready because the Release Passport registry is not deployed or independently reviewed on QIE, Supabase is not configured or tested against a live database, wallet authentication/publication/payment could not be exercised end to end, and shared production rate limiting is absent. The dependency audit reports zero advisories.
+ChainReady's public source scanner, QIE reconnaissance, report integrity flow, DriftGuard, CLI, local workspace, responsive shell, and production-disabled support page passed the Phase 8D gates. The Vercel application, Supabase persistence connection, shared rate limiter, and genuine QIE Mainnet reads are live. The full product is not unrestricted production/Mainnet-ready because the Release Passport registry is not deployed or independently reviewed on QIE, pgTAP/two-wallet isolation and wallet publication have not been exercised end to end, and the current dependency audit contains high-severity transitive findings.
 
 Do not deploy to QIE Mainnet until every blocking item below is closed and the complete gate is rerun on Node 22 LTS.
 
@@ -18,9 +18,9 @@ Do not deploy to QIE Mainnet until every blocking item below is closed and the c
 - [x] Confirmed the read-only preflight rejects a configured Mainnet registry.
 - [x] Captured a genuine chain-1990 gas estimate without a key or broadcast.
 - [x] Added `docs/MAINNET_DEPLOYMENT.md`, `.github/RELEASE_CHECKLIST.md`, and public launch-note draft.
-- [ ] Restore Git metadata and an authenticated GitHub remote.
-- [ ] Authenticate/link Vercel and verify a preview deployment.
-- [ ] Provision and validate hosted Supabase before enabling cloud features.
+- [x] Restore Git metadata and an authenticated GitHub remote.
+- [x] Link Vercel and verify the production deployment at `https://chainready.vercel.app`.
+- [x] Provision hosted Supabase, apply migrations through `202611280005`, and verify public server reads.
 - [ ] Complete independent contract review and Testnet soak before requesting Mainnet authorization.
 - [ ] Deploy/verify Mainnet registry — **not authorized and not performed**.
 
@@ -38,10 +38,11 @@ Do not deploy to QIE Mainnet until every blocking item below is closed and the c
 | Production build | PASS | 35 generated route entries |
 | Playwright release matrix | PASS | 24 passed, 18 intentional project-specific skips; eight-width Phase 8D matrix plus 390/768/1440 projects |
 | CLI help and real scan | PASS | Mainnet QUSDC scan completed through the production API |
-| Dependency audit | PASS | Current lockfile reports 0 advisories |
-| Supabase RLS database tests | BLOCKED | No configured Supabase database in this workspace |
+| Dependency audit | FAIL | 46 advisories: 19 high, 13 moderate, 14 low; deliberate dependency upgrades required |
+| Supabase connectivity/migrations | PASS | Hosted project linked; migrations through `202611280005` applied; public passport route HTTP 200 |
+| Supabase pgTAP/two-wallet RLS tests | BLOCKED | Live isolation suite and two injected-wallet ownership run remain pending |
 
-The test host runs Node 25.3.0. Hardhat does not support it. The suite passed, but the release workflow must use the documented Node 22 LTS version. The workspace has no `.git` metadata, so release-commit hygiene remains unverified.
+The local test host runs Node 25.3.0, which Hardhat does not support. GitHub Actions uses Node 22, but its dependency-audit gate currently fails on the advisories above.
 
 ## End-to-end product checks
 
@@ -54,8 +55,8 @@ The test host runs Node 25.3.0. Hardhat does not support it. The suite passed, b
 - [x] Exercise DriftGuard changed, unchanged, and unavailable evidence classifications.
 - [x] Exercise the CLI against the real Mainnet QUSDC contract and verify deterministic CI exit codes.
 - [x] Publish, update, read, and revoke Release Passport commitments on an ephemeral local Hardhat chain.
-- [ ] Authenticate with a real wallet-backed server session. Correctly unavailable because Supabase is not configured.
-- [ ] Save and isolate cloud projects against a live Supabase instance. Migrations and pgTAP tests exist, but were not executed against a database.
+- [ ] Authenticate with a real wallet-backed server session. Supabase is configured, but the injected-wallet HTTPS journey remains untested.
+- [ ] Save and isolate cloud projects against a live Supabase instance. Migrations are applied, but pgTAP and two-wallet isolation remain unverified.
 - [ ] Publish through the browser wallet flow. Correctly disabled because no reviewed QIE registry address is configured.
 - [ ] Verify a genuine QIE-hosted Release Passport/public directory entry. No QIE registry deployment or public record exists.
 - [x] Verify that the Phase 8C support page is production-disabled without a treasury.
@@ -72,19 +73,19 @@ The test host runs Node 25.3.0. Hardhat does not support it. The suite passed, b
 - Database operations derive ownership from the authenticated session; client-supplied owners are ignored.
 - Supabase migrations enable RLS, owner filters, public-read-only passport rows, and revoke public writes.
 - API JSON bodies, addresses, identifiers, report files, and fetched GitHub payloads have explicit size/schema limits.
-- Public scan/auth/passport routes have best-effort per-instance rate limits. Missing evidence remains `UNKNOWN`, not `PASS`.
+- Public scan/auth/passport routes use the shared Supabase rate limiter with a bounded per-instance fallback. Missing evidence remains `UNKNOWN`, not `PASS`.
 - Release Passport indexing requires the authenticated publisher, canonical report hash, successful transaction receipt, matching registry event, and current commitment.
 - The frontend registry ABI now exactly matches the Solidity `ReleaseUpdated` and `ReleaseRevoked` events.
 - CSP, clickjacking, MIME-sniffing, referrer, browser-permission, COOP, and HSTS headers are configured and browser-tested.
 
 ### Open security concerns
 
-- `npm audit --json` currently reports 0 advisories. Continue deliberate upgrades and do not use `npm audit fix --force`.
+- `npm audit --json` currently reports 46 advisories, including 19 high-severity transitive findings. Review Wagmi/WalletConnect/Reown and Hardhat upgrade paths deliberately; do not use `npm audit fix --force`.
 - The CSP permits inline scripts/styles because strict nonce CSP is incompatible with the current Partial Prerendering setup documented by Next.js. Keep avoiding unsafe HTML and plan a CSP tightening review.
-- Rate limits use an atomic Supabase function when production persistence and `RATE_LIMIT_HASH_SECRET` are configured. Until the hosted migration is applied, they honestly fall back to bounded per-instance limits.
+- Rate limits use the atomic Supabase function in production and retain the bounded per-instance fallback for upstream failures.
 - The registry has passing tests but no independent contract audit, QIE Testnet soak, or Mainnet deployment review.
-- Supabase migrations and pgTAP isolation tests have not run against the intended production project.
-- No security headers were validated through a real CDN/proxy; deployment infrastructure may alter them.
+- Supabase migrations are applied, but pgTAP/two-wallet isolation tests have not run against the production project.
+- CSP, HSTS, and related security headers were observed on the live Vercel origin.
 
 ## Product and accessibility checks
 
@@ -100,12 +101,12 @@ The test host runs Node 25.3.0. Hardhat does not support it. The suite passed, b
 ## Mainnet blockers
 
 1. Run all gates on Node 22 LTS in CI.
-2. Provision Supabase, apply every migration, and pass the pgTAP RLS suite plus wallet nonce/session replay tests in the deployed environment.
+2. Pass the pgTAP RLS suite plus two-wallet ownership and wallet nonce/session replay tests in the deployed environment.
 3. Obtain an independent review of `ChainReadyRegistry.sol`; deploy and verify it on QIE Testnet first; run publication/update/revocation soak tests.
 4. Complete an explicit Mainnet deployment and key-management review. Do not reuse a development key.
 5. Rerun wallet connect, network switch, signature auth, cloud ownership, publication, confirmation, public indexing, download, revocation, and independent verification end to end.
-6. Add shared production rate limiting and verify headers/CSP behind the final CDN.
-7. Restore/initialize the intended Git repository and run all gates against the release commit on Node 22.
+6. Add production observability for the shared limiter and keep verifying headers/CSP behind the final CDN.
+7. Resolve the dependency-audit gate deliberately and rerun all gates against the release commit on Node 22.
 8. Keep production payment/treasury functionality disabled pending separate operator, legal/accounting, reconciliation, and security review.
 
 ## Approved release scope

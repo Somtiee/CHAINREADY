@@ -36,6 +36,7 @@ Review the dry-run list before the final command. The expected migrations are:
 2. `202611230002_phase6_public_passports.sql`
 3. `202611240003_phase8_hardening.sql`
 4. `202611270004_shared_rate_limits.sql`
+5. `202611280005_service_role_privileges.sql`
 
 Do not use `--include-seed` in production. If the remote migration history differs, stop and reconcile it; do not use migration repair blindly.
 

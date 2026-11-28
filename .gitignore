@@ -44,6 +44,7 @@ yarn-error.log*
 
 # vercel
 .vercel
+supabase/.temp/
 
 # generated deployment/verification records (public facts are copied into docs)
 /deployment-records/

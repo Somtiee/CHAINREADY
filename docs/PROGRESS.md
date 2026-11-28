@@ -7,8 +7,8 @@
 **Phase 8B UI/UX overhaul:** Complete — control-room design system and nine-width responsive audit  
 **Phase 8C payment architecture:** Complete — local mock payments and fail-closed production configuration  
 **Phase 8D independent regression:** Complete — 70 PASS, 0 FAIL, 17 BLOCKED, 6 NOT_IMPLEMENTED  
-**Phase 9 deployment preparation:** Complete; live deployment blocked and not performed  
-**Operational configuration:** QIE registry, hosted Supabase, and production treasury remain unconfigured  
+**Phase 9 deployment preparation:** Complete; public Vercel deployment verified  
+**Operational configuration:** Hosted Supabase and shared rate limiting are configured; QIE registry and production treasury remain unconfigured  
 **Release decision:** **CONDITIONAL GO for a limited read-only beta; NO-GO for unrestricted production/Mainnet writes**
 
 ---
@@ -37,7 +37,7 @@
 - Fixed cloud GET error classification so database outages return 503 rather than a misleading 401.
 - Corrected the stale landing CLI/CI claim and invalid Tailwind icon utilities.
 - Stabilized the wallet verification route tests without removing replay, expiry, or atomic-consumption assertions.
-- Confirmed the current dependency lockfile reports **0 npm audit advisories**.
+- A refreshed November 28 dependency audit reports **46 advisories: 19 high, 13 moderate, and 14 low**. They are mainly transitive Wagmi/WalletConnect/Reown and Hardhat development-tree findings; no forced major upgrade was applied.
 - Confirmed the workspace has no `.git` metadata, so Git history review is transparently BLOCKED.
 
 ## Phase 8B completed work
@@ -86,12 +86,15 @@
 - Live read-only estimation on chain 1990 returned 620,678 gas; the 20% buffer is 744,814. At the observed 1.125 gwei, estimated cost was 0.00069826275 QIE and the buffered figure was 0.00083791575 QIE. This was not a quote or authorization.
 - Documented the Vercel, Supabase migration, contract verification, secret management, and adult-operator handoff procedures in `docs/MAINNET_DEPLOYMENT.md`.
 - Added `.github/RELEASE_CHECKLIST.md` and `docs/LAUNCH_NOTES.md`.
-- No private key was requested or used, no QIE transaction was broadcast, no Supabase database was modified, and no application was deployed.
-- Prepared an atomic Supabase-backed shared rate limiter using HMAC bucket identifiers, a service-role-only SQL function, a 3-second failover, and the existing bounded per-instance fallback. Hosting remains unconfigured until the migration and server-only secret are applied.
+- No private key was requested or used and no QIE transaction was broadcast. The application is deployed to Vercel and reviewed Supabase migrations were applied.
+- Activated the atomic Supabase-backed shared rate limiter using HMAC bucket identifiers, a service-role-only SQL function, a 3-second failover, and the existing bounded per-instance fallback. A live production scan reported `x-ratelimit-scope: shared`.
 - Initialized the previously absent Git metadata, created the reviewed initial commit, and pushed `main` to `https://github.com/Somtiee/CHAINREADY`. The remote branch was independently confirmed at `a69bc37f7528ad6d77b2004bf5e3441633c2a8bb`.
-- Added Node 22 push/PR CI gates for lint, typecheck, unit tests, contract compile/tests, production build, and dependency audit. The requested Vercel hostname returned HTTP 404 and is not claimed as deployed.
+- Added Node 22 push/PR CI gates for lint, typecheck, unit tests, contract compile/tests, production build, and dependency audit. The Vercel hostname was subsequently deployed and verified on November 28.
 - Fixed Supabase's new `sb_secret_...` key handling: opaque API keys are now sent only through `apikey`, while legacy JWT service-role keys retain the Bearer header. This follows Supabase's current key migration guidance and fixes Data API requests that rejected opaque keys as invalid JWTs.
 - Added a bounded public-passport persistence error code that exposes only the upstream HTTP status, never credentials or database response bodies, so production configuration failures can be diagnosed safely.
+- Added an explicit least-privilege `service_role` grant migration for wallet auth, cloud projects/reports, and public passport storage after production diagnostics confirmed the original tables returned HTTP 403 to the server API.
+- Applied production migrations through `202611280005` after a clean dry run. Live `/api/auth/status` and `/api/passports` checks returned HTTP 200, with the passport directory honestly empty.
+- Verified `https://chainready.vercel.app` returns HTTP 200 with CSP/HSTS, correct robots/sitemap origins, QIE Mainnet chain ID 1990, and a genuine QUSDC bytecode scan.
 
 ### Phase 9 validation
 
@@ -107,7 +110,7 @@
 | `npm run contracts:test` | **PASS** — 22 passed |
 | `npm run build` | **PASS** — 35 route entries |
 | `npm run test:e2e` | **PASS** — 24 passed, 18 intentional project-specific skips |
-| `npm audit --json` | **PASS** — 0 advisories |
+| `npm audit --json` | **FAIL** — 46 advisories: 19 high, 13 moderate, 14 low; deliberate upgrades required |
 
 The first sandboxed production build compiled but could not spawn its TypeScript worker (`spawn EPERM`). The identical build passed with normal process permissions. The host is still Node 25.3.0, so the release must be rerun on the configured Node 22 line in CI/Vercel.
 
@@ -142,8 +145,9 @@ These results are observations at scan time, not guarantees of future RPC/explor
 | `npm run test:e2e` | **PASS** — 24 passed, 18 intentional project-specific skips |
 | Phase 8D responsive matrix | **PASS** — 17 major routes at 320/360/390/430/768/1024/1440/1920px, light and dark evidence |
 | Genuine CLI Mainnet scan | **PASS** |
-| `npm audit --json` | **PASS** — 0 advisories |
-| Supabase pgTAP/RLS suite | **BLOCKED** — no configured database |
+| `npm audit --json` | **FAIL** — 46 advisories: 19 high, 13 moderate, 14 low |
+| Supabase connectivity and migrations | **PASS** — hosted project linked; migrations through `202611280005` applied; public read endpoint HTTP 200 |
+| Supabase pgTAP/two-wallet RLS suite | **BLOCKED** — requires database test runner and two injected wallets |
 
 The current machine uses unsupported Node 25.3.0. Hardhat warns, and Vitest recommends Node 22.12+, 24, or 26+. Node 22 LTS remains the release target. One concurrent validation run timed out in an existing authentication test; that file passed 3/3 in isolation and the subsequent sequential full suite passed 99/99 non-skipped tests.
 
@@ -167,11 +171,11 @@ Unsupported or operationally unavailable:
 - QIE ID resolution without an official supported API.
 - Live cloud persistence/RLS validation in this workspace.
 - QIE Testnet/Mainnet registry publication and hosted public passports without a reviewed configured registry.
-- Shared/global rate limiting across server instances.
+- Production observability and alerting for shared rate limiting.
 - Production QUSDC support transfers, treasury crediting, checkout, recurring billing, and premium entitlements.
 
 ## Remaining blockers
 
-See `docs/RELEASE_CHECKLIST.md` for the authoritative release gate. The primary blockers are unexecuted live Supabase/RLS tests, no independently reviewed QIE registry deployment, no real configured wallet-auth/publication end-to-end run, no production edge-rate-limit/CDN-header validation, and no operator-approved treasury, legal/accounting review, or server-authoritative payment reconciliation.
+See `docs/RELEASE_CHECKLIST.md` for the authoritative release gate. The primary blockers are the pgTAP/two-wallet isolation tests, unresolved high-severity transitive dependency advisories, no independently reviewed QIE registry deployment, no real wallet-auth/publication end-to-end run, and no operator-approved treasury, legal/accounting review, or server-authoritative payment reconciliation.
 
-Stop here. Phase 9 preparation is complete. The live URL, repository URL, registry address, deployment transaction, and verified-source link remain explicitly unavailable until the documented blockers pass and authorized operators perform and verify those actions.
+Stop here. Phase 9 hosting and Supabase activation are complete. The live URL and repository are verified; the registry address, deployment transaction, and verified-source link remain explicitly unavailable until the documented blockers pass and an eligible authorized adult operator performs and verifies those actions.
