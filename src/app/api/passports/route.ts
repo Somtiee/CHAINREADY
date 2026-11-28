@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiJson, readJsonBody, requestClientKey, validRequestOrigin } from "@/lib/auth/request";
 import { getPersistenceConfig } from "@/lib/auth/config";
 import { requireSession } from "@/lib/auth/session";
-import { db } from "@/lib/auth/supabase";
+import { db, PersistenceRequestError } from "@/lib/auth/supabase";
 import { hashPassportReport } from "@/lib/passport/canonical";
 import { formatPassportReference, parsePassportReference } from "@/lib/passport/registry";
 import { readPassportCommitment, validatePublicationTransaction } from "@/lib/passport/server";
@@ -31,7 +31,13 @@ export async function GET(request: Request) {
     }));
     const passports = refreshed.filter((row): row is NonNullable<typeof row> => Boolean(row)).filter((row) => (!query || String(row.project_name).toLowerCase().includes(query)) && (!network || network === "all" || row.network === network) && (!status || status === "all" || (status === "revoked" ? row.revoked === true : row.revoked !== true)));
     return apiJson({ configured: true, passports });
-  } catch { return apiJson({ configured: true, passports: [], error: "Public passport directory is unavailable." }, 503); }
+  } catch (error) {
+    const code = error instanceof PersistenceRequestError
+      ? `PERSISTENCE_HTTP_${error.status}`
+      : "PERSISTENCE_UNAVAILABLE";
+    console.error("public passport directory unavailable", code);
+    return apiJson({ configured: true, passports: [], error: "Public passport directory is unavailable.", code }, 503);
+  }
 }
 
 export async function POST(request: Request) {

@@ -91,6 +91,7 @@
 - Initialized the previously absent Git metadata, created the reviewed initial commit, and pushed `main` to `https://github.com/Somtiee/CHAINREADY`. The remote branch was independently confirmed at `a69bc37f7528ad6d77b2004bf5e3441633c2a8bb`.
 - Added Node 22 push/PR CI gates for lint, typecheck, unit tests, contract compile/tests, production build, and dependency audit. The requested Vercel hostname returned HTTP 404 and is not claimed as deployed.
 - Fixed Supabase's new `sb_secret_...` key handling: opaque API keys are now sent only through `apikey`, while legacy JWT service-role keys retain the Bearer header. This follows Supabase's current key migration guidance and fixes Data API requests that rejected opaque keys as invalid JWTs.
+- Added a bounded public-passport persistence error code that exposes only the upstream HTTP status, never credentials or database response bodies, so production configuration failures can be diagnosed safely.
 
 ### Phase 9 validation
 

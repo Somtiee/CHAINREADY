@@ -2,6 +2,12 @@ import "server-only";
 import { getPersistenceConfig } from "./config";
 
 export class PersistenceUnavailableError extends Error {}
+export class PersistenceRequestError extends Error {
+  constructor(readonly status: number) {
+    super(`Persistence request failed (${status}).`);
+    this.name = "PersistenceRequestError";
+  }
+}
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const config = getPersistenceConfig();
@@ -19,7 +25,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     cache: "no-store",
   });
   const text = await response.text();
-  if (!response.ok) throw new Error(`Persistence request failed (${response.status}).`);
+  if (!response.ok) throw new PersistenceRequestError(response.status);
   return text ? JSON.parse(text) as T : ([] as T);
 }
 
